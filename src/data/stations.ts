@@ -1,12 +1,17 @@
 import type { EqPreset, RadioStation } from '../types/radio';
+import heroArtwork from '../assets/images/hero_studio_broadcast_1798570759869.jpg';
+import jazzArtwork from '../assets/images/station_jazz_lounge_1798570759632.jpg';
+import electronicArtwork from '../assets/images/station_electronic_berlin_1798570759650.jpg';
+import brasilArtwork from '../assets/images/station_brasil_bossa_1798570760952.jpg';
+import classicalArtwork from '../assets/images/station_classical_hall_1798570760772.jpg';
 
-// Exact generated visual assets
+// Bundled visual assets (work cleanly in both Web and APK/WebView builds)
 export const STUDIO_ARTWORK = {
-  hero: '/src/assets/images/hero_studio_broadcast_1798570759869.jpg',
-  jazz: '/src/assets/images/station_jazz_lounge_1798570759632.jpg',
-  electronic: '/src/assets/images/station_electronic_berlin_1798570759650.jpg',
-  brasil: '/src/assets/images/station_brasil_bossa_1798570760952.jpg',
-  classical: '/src/assets/images/station_classical_hall_1798570760772.jpg',
+  hero: heroArtwork,
+  jazz: jazzArtwork,
+  electronic: electronicArtwork,
+  brasil: brasilArtwork,
+  classical: classicalArtwork,
 } as const;
 
 export const CURATED_STATIONS: RadioStation[] = [

@@ -15,9 +15,11 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { COUNTRIES, CURATED_STATIONS, GENRES, STUDIO_ARTWORK } from './data/stations';
+import appIcon from './assets/images/onda_global_icon_1798572431751.jpg';
 import { useAudioEngine } from './hooks/useAudioEngine';
 import { useChromecast } from './hooks/useChromecast';
 import { useLiveTranscription } from './hooks/useLiveTranscription';
+import { searchGlobalStations } from './services/radioDirectory';
 import { StationArtwork } from './components/StationArtwork';
 import { StationCard } from './components/StationCard';
 import { SpectrumVisualizer } from './components/SpectrumVisualizer';
@@ -61,6 +63,7 @@ export default function App() {
   const [directoryStations, setDirectoryStations] = useState<RadioStation[]>([]);
   const [directoryLoading, setDirectoryLoading] = useState(false);
   const [directoryError, setDirectoryError] = useState<string | null>(null);
+  const [directoryRetry, setDirectoryRetry] = useState(0);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,27 +106,25 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [searchQuery]);
 
-  // Fetch global live stations from Radio Browser API proxy
+  // Fetch global live stations via resilient multi-mirror directory service (Web + APK/WebView)
   useEffect(() => {
     let cancelled = false;
     const loadDirectory = async () => {
       setDirectoryLoading(true);
       setDirectoryError(null);
       try {
-        const params = new URLSearchParams({ limit: '24', order: 'clickcount' });
-        if (debouncedQuery) params.set('name', debouncedQuery);
-        if (selectedCountry) params.set('countrycode', selectedCountry);
-        if (selectedGenre) params.set('tag', selectedGenre);
-
-        const res = await fetch(`/api/stations?${params.toString()}`);
-        const data = (await res.json()) as { stations?: RadioStation[]; error?: string };
-        if (cancelled) return;
-        if (!res.ok) {
-          setDirectoryError(data.error || 'Não foi possível carregar o diretório global.');
-          setDirectoryStations([]);
-          return;
+        const result = await searchGlobalStations(
+          {
+            name: debouncedQuery,
+            countrycode: selectedCountry,
+            tag: selectedGenre,
+            limit: 24,
+          },
+          { forceRefresh: directoryRetry > 0 }
+        );
+        if (!cancelled) {
+          setDirectoryStations(result.stations);
         }
-        setDirectoryStations(Array.isArray(data.stations) ? data.stations : []);
       } catch {
         if (!cancelled) {
           setDirectoryError('Sem conexão com o diretório global no momento.');
@@ -137,7 +138,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedQuery, selectedCountry, selectedGenre]);
+  }, [debouncedQuery, selectedCountry, selectedGenre, directoryRetry]);
 
   // Poll ICY Now Playing metadata for current playing station
   useEffect(() => {
@@ -342,7 +343,7 @@ export default function App() {
           >
             <span className="w-8 h-8 rounded-lg overflow-hidden shrink-0 ring-1 ring-white/10 bg-[#111317] flex items-center justify-center">
               <img
-                src="/src/assets/images/onda_global_icon_1798572431751.jpg"
+                src={appIcon}
                 alt="Onda Global"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover scale-[1.12]"
@@ -669,8 +670,17 @@ export default function App() {
                 </div>
 
                 {directoryError ? (
-                  <div className="rounded-xl bg-[#15171C] border border-white/[0.08] p-6 text-sm text-[#989FA9]">
-                    {directoryError} As estações em destaque acima continuam funcionando normalmente.
+                  <div className="rounded-xl bg-[#15171C] border border-white/[0.08] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <p className="text-sm text-[#989FA9]">
+                      {directoryError} As estações em destaque acima continuam disponíveis.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDirectoryRetry((n) => n + 1)}
+                      className="px-4 py-2 rounded-lg bg-[#E5A93C] hover:bg-[#F3C15D] text-[#0E0F12] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Tentar novamente
+                    </button>
                   </div>
                 ) : directoryLoading && directoryStations.length === 0 ? (
                   <div className="rounded-xl bg-[#15171C] border border-white/[0.08] divide-y divide-white/[0.05]">

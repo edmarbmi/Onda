@@ -353,6 +353,15 @@ export function useAudioEngine() {
         }
       }
 
+      // On standalone APK/WebView (no local Express proxy), connect directly to the HTTPS stream
+      const isStandaloneApp =
+        typeof window !== 'undefined' &&
+        ['file:', 'capacitor:', 'ionic:'].includes(window.location.protocol);
+      if (isStandaloneApp) {
+        await fallbackToDirect(station, reqId);
+        return;
+      }
+
       // Stream via same-origin proxy first so EQ + spectrum + CORS all work seamlessly
       const proxyUrl = `/api/stream?url=${encodeURIComponent(station.streamUrl)}`;
       eqAudio.volume = mutedRef.current ? 0 : volumeRef.current;

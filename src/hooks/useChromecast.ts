@@ -183,8 +183,12 @@ export function useChromecast(audioRef: RefObject<HTMLAudioElement | null>) {
     const metadata = new win.chrome.cast.media.MusicTrackMediaMetadata();
     metadata.title = trackTitle || station.name;
     metadata.artist = `${station.name} · ${station.country}`;
-    if (station.artwork && station.artwork.startsWith('/')) {
-      metadata.images = [{ url: `${window.location.origin}${station.artwork}` }];
+    if (station.artwork && window.location.protocol.startsWith('http')) {
+      try {
+        metadata.images = [{ url: new URL(station.artwork, window.location.href).toString() }];
+      } catch {
+        // Ignore invalid image URL
+      }
     }
     mediaInfo.metadata = metadata;
 

@@ -29,6 +29,7 @@ export function SpectrumVisualizer({
 
     const prefersReduced =
       typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let rafId = 0;
@@ -104,7 +105,11 @@ export function SpectrumVisualizer({
 
         ctx.fillStyle = isPlaying ? grad : 'rgba(255, 255, 255, 0.12)';
         ctx.beginPath();
-        ctx.roundRect(x, y, barWidth, barH, [2, 2, 0, 0]);
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, barWidth, barH, [2, 2, 0, 0]);
+        } else {
+          ctx.rect(x, y, barWidth, barH);
+        }
         ctx.fill();
 
         if (showPeakHold) {
@@ -185,7 +190,11 @@ export function MiniWaveform({ analyserRef, isPlaying }: MiniWaveformProps) {
         const y = (h - barH) / 2;
         ctx.fillStyle = isPlaying ? '#E5A93C' : 'rgba(255,255,255,0.22)';
         ctx.beginPath();
-        ctx.roundRect(x, y, barW, barH, 1.5);
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, barW, barH, 1.5);
+        } else {
+          ctx.rect(x, y, barW, barH);
+        }
         ctx.fill();
       }
       ctx.restore();

@@ -22,11 +22,13 @@ const audioAi = new GoogleGenAI({
   },
 });
 
-// Radio Browser mirrors
+// Verified working Radio Browser HTTPS mirrors
 const RADIO_BROWSER_MIRRORS = [
+  'https://all.api.radio-browser.info',
   'https://de1.api.radio-browser.info',
-  'https://nl1.api.radio-browser.info',
+  'https://de2.api.radio-browser.info',
   'https://at1.api.radio-browser.info',
+  'https://fi1.api.radio-browser.info',
 ];
 
 const stationCache = new Map<string, { timestamp: number; data: unknown }>();
