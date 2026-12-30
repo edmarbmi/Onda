@@ -1,0 +1,6 @@
+{
+  "name": "Onda Global",
+  "description": "Rádios ao vivo do mundo inteiro com equalizador de 10 bandas, suporte a Chromecast, estações favoritas e transcrição ao vivo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
